@@ -28,14 +28,18 @@ public class User  implements Serializable{
     @Column(name = "age", nullable = false)
     private int age;
 
+    @Column(name = "password", nullable = false)
+    private String password;
+
 
     public User() {
     }
 
-    public User(String name, String address, int age) {
+    public User(String name, String address, int age, String password) {
         this.name = name;
         this.address = address;
         this.age = age;
+        this.password = password;
     }
 
     public UUID getId() {
@@ -68,5 +72,13 @@ public class User  implements Serializable{
 
     public void setAge(int age) {
         this.age = age;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 }

@@ -13,23 +13,27 @@ public class UserDetailsDTO {
     private String name;
     @NotNull
     private String address;
-    @AgeLimit(limit = 18)
+    @AgeLimit(limit = 80)
     private int age;
+    @NotNull
+    private String password;
 
     public UserDetailsDTO() {
     }
 
-    public UserDetailsDTO( String name, String address, int age) {
+    public UserDetailsDTO( String name, String address, int age, String password) {
         this.name = name;
         this.address = address;
         this.age = age;
+        this.password = password;
     }
 
-    public UserDetailsDTO(UUID id, String name, String address, int age) {
+    public UserDetailsDTO(UUID id, String name, String address, int age, String password) {
         this.id = id;
         this.name = name;
         this.address = address;
         this.age = age;
+        this.password = password;
     }
 
     public UUID getId() {
@@ -56,6 +60,14 @@ public class UserDetailsDTO {
         this.address = address;
     }
 
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
     public int getAge() {
         return age;
     }
@@ -71,11 +83,12 @@ public class UserDetailsDTO {
         UserDetailsDTO that = (UserDetailsDTO) o;
         return age == that.age &&
                 Objects.equals(name, that.name) &&
-                Objects.equals(address, that.address);
+                Objects.equals(address, that.address) &&
+                Objects.equals(password, that.password);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, address, age);
+        return Objects.hash(name, address, age, password);
     }
 }
