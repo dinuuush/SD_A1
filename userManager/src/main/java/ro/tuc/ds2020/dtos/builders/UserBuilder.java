@@ -10,16 +10,17 @@ public class UserBuilder {
     }
 
     public static UserDTO toUserDTO(User user) {
-        return new UserDTO(user.getId(), user.getName(), user.getAge());
+        return new UserDTO(user.getId(), user.getName(), user.getAddress(), user.getAge());
     }
 
-    public static UserDetailsDTO toPersonDetailsDTO(User user) {
-        return new UserDetailsDTO(user.getId(), user.getName(), user.getAddress(), user.getAge());
+    public static UserDetailsDTO toUserDetailsDTO(User user) {
+        return new UserDetailsDTO(user.getId(), user.getName(), user.getAddress(), user.getAge(), user.getPassword());
     }
 
     public static User toEntity(UserDetailsDTO userDetailsDTO) {
         return new User(userDetailsDTO.getName(),
                 userDetailsDTO.getAddress(),
-                userDetailsDTO.getAge());
+                userDetailsDTO.getAge(),
+                userDetailsDTO.getPassword());
     }
 }
