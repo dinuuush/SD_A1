@@ -8,7 +8,7 @@ import javax.persistence.Entity;
 import java.io.Serializable;
 import java.util.UUID;
 
-@Entity
+@Entity(name = "userr")
 public class User  implements Serializable{
 
     private static final long serialVersionUID = 1L;

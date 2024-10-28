@@ -8,7 +8,7 @@ import javax.persistence.Entity;
 import java.io.Serializable;
 import java.util.UUID;
 
-@Entity
+@Entity(name = "mydevice")
 public class Device implements Serializable {
     private static final long serialVersionUID = 1L;
 
@@ -27,6 +27,7 @@ public class Device implements Serializable {
     @Column(name = "max_hourly_energy_consumption", nullable = false)
     private double maxHourlyEnergyConsumption;
 
+    //@ManyToOne
     @Column(name = "client_id", nullable = false)
     private UUID clientId;
 
