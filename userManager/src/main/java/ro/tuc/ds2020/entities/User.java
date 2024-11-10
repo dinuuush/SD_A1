@@ -1,53 +1,44 @@
 package ro.tuc.ds2020.entities;
 
-import org.hibernate.annotations.GenericGenerator;
-import org.hibernate.annotations.Type;
-
 import javax.persistence.*;
 import javax.persistence.Entity;
 import java.io.Serializable;
 import java.util.UUID;
 
-@Entity(name = "userr")
+@Entity(name = "myUser")
 public class User  implements Serializable{
 
     private static final long serialVersionUID = 1L;
 
     @Id
-    @GeneratedValue(generator = "uuid2")
-    @GenericGenerator(name = "uuid2", strategy = "uuid2")
-    @Type(type = "uuid-binary")
-    private UUID id;
+    @Column(name = "id_user", nullable = false)
+    private Integer id_user;
 
     @Column(name = "name", nullable = false)
     private String name;
 
-    @Column(name = "address", nullable = false)
-    private String address;
-
-    @Column(name = "age", nullable = false)
-    private int age;
+    @Column(name = "role", nullable = false)
+    private UserRole role;
 
     @Column(name = "password", nullable = false)
     private String password;
 
-
     public User() {
     }
 
-    public User(String name, String address, int age, String password) {
+    public User(Integer id_user, String name, UserRole role, String password) {
+        this.id_user = id_user;
         this.name = name;
-        this.address = address;
-        this.age = age;
+        this.role = role;
         this.password = password;
     }
 
-    public UUID getId() {
-        return id;
+    public Integer getId() {
+        return id_user;
     }
 
-    public void setId(UUID id) {
-        this.id = id;
+    public void setId(Integer id_user) {
+        this.id_user = id_user;
     }
 
     public String getName() {
@@ -58,20 +49,12 @@ public class User  implements Serializable{
         this.name = name;
     }
 
-    public String getAddress() {
-        return address;
+    public UserRole getRole() {
+        return role;
     }
 
-    public void setAddress(String address) {
-        this.address = address;
-    }
-
-    public int getAge() {
-        return age;
-    }
-
-    public void setAge(int age) {
-        this.age = age;
+    public void setRole(UserRole role) {
+        this.role = role;
     }
 
     public String getPassword() {

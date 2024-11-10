@@ -1,32 +1,32 @@
 package ro.tuc.ds2020.dtos;
 
 import org.springframework.hateoas.RepresentationModel;
+import ro.tuc.ds2020.entities.UserRole;
 
 import java.util.Objects;
-import java.util.UUID;
 
 public class UserDTO extends RepresentationModel<UserDTO> {
-    private UUID id;
+    private Integer id_user;
     private String name;
-    private String address;
-    private int age;
+    private UserRole role;
+    private String password;
 
     public UserDTO() {
     }
 
-    public UserDTO(UUID id, String name, String address, int age) {
-        this.id = id;
+    public UserDTO(Integer id_user, String name, UserRole role, String password) {
+        this.id_user = id_user;
         this.name = name;
-        this.address = address;
-        this.age = age;
+        this.role = role;
+        this.password = password;
     }
 
-    public UUID getId() {
-        return id;
+    public Integer getId_user() {
+        return id_user;
     }
 
-    public void setId(UUID id) {
-        this.id = id;
+    public void setId_user(Integer id_user) {
+        this.id_user = id_user;
     }
 
     public String getName() {
@@ -37,20 +37,20 @@ public class UserDTO extends RepresentationModel<UserDTO> {
         this.name = name;
     }
 
-    public String getAddress() {
-        return address;
+    public UserRole getRole() {
+        return role;
     }
 
-    public void setAddress(String address) {
-        this.address = address;
+    public void setRole(UserRole role) {
+        this.role = role;
     }
 
-    public int getAge() {
-        return age;
+    public String getPassword() {
+        return password;
     }
 
-    public void setAge(int age) {
-        this.age = age;
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     @Override
@@ -58,13 +58,12 @@ public class UserDTO extends RepresentationModel<UserDTO> {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         UserDTO userDTO = (UserDTO) o;
-        return age == userDTO.age &&
-                Objects.equals(name, userDTO.name) &&
-                Objects.equals(address, userDTO.address);
+        return name == userDTO.name &&
+                Objects.equals(role, userDTO.role);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(name, age, address);
+        return Objects.hash(name, role, password);
     }
 }
