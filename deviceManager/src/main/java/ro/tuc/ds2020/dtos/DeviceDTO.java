@@ -2,23 +2,32 @@ package ro.tuc.ds2020.dtos;
 
 import org.springframework.hateoas.RepresentationModel;
 
-import java.util.Objects;
 import java.util.UUID;
 
 public class DeviceDTO extends RepresentationModel<DeviceDTO>  {
+    private Integer id_device;
     private String description;
     private String address;
-    private double maxHourlyEnergyConsumption;
-    private UUID clientId;
+    private Integer maxHourlyConsumption;
+    private Integer id_user;
 
     public DeviceDTO() {
     }
 
-    public DeviceDTO(String description, String address, double maxHourlyEnergyConsumption, UUID clientId) {
+    public DeviceDTO(String description, String address, Integer id_device, Integer maxHourlyConsumption, Integer id_user) {
         this.description = description;
         this.address = address;
-        this.maxHourlyEnergyConsumption = maxHourlyEnergyConsumption;
-        this.clientId = clientId;
+        this.id_device = id_device;
+        this.maxHourlyConsumption = maxHourlyConsumption;
+        this.id_user = id_user;
+    }
+
+    public Integer getId_device() {
+        return id_device;
+    }
+
+    public void setId_device(Integer id_device) {
+        this.id_device = id_device;
     }
 
     public String getDescription() {
@@ -37,19 +46,19 @@ public class DeviceDTO extends RepresentationModel<DeviceDTO>  {
         this.address = address;
     }
 
-    public double getMaxHourlyEnergyConsumption() {
-        return maxHourlyEnergyConsumption;
+    public Integer getMaxHourlyConsumption() {
+        return maxHourlyConsumption;
     }
 
-    public void setMaxHourlyEnergyConsumption(double maxHourlyEnergyConsumption) {
-        this.maxHourlyEnergyConsumption = maxHourlyEnergyConsumption;
+    public void setMaxHourlyConsumption(Integer maxHourlyConsumption) {
+        this.maxHourlyConsumption = maxHourlyConsumption;
     }
 
-    public UUID getClientId() {
-        return clientId;
+    public Integer getId_user() {
+        return id_user;
     }
 
-    public void setClientId(UUID clientId) {
-        this.clientId = clientId;
+    public void setId_user(Integer id_user) {
+        this.id_user = id_user;
     }
 }

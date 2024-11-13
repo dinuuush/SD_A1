@@ -3,14 +3,17 @@ package ro.tuc.ds2020.services;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
-import ro.tuc.ds2020.controllers.handlers.exceptions.model.ResourceNotFoundException;
 import ro.tuc.ds2020.dtos.DeviceDTO;
-import ro.tuc.ds2020.dtos.DeviceDetailsDTO;
 import ro.tuc.ds2020.dtos.builders.DeviceBuilder;
 import ro.tuc.ds2020.entities.Device;
+import ro.tuc.ds2020.entities.User;
 import ro.tuc.ds2020.repositories.DeviceRepository;
+import ro.tuc.ds2020.repositories.UserRepository;
 
+
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,10 +23,12 @@ import java.util.stream.Collectors;
 public class DeviceService {
     private static final Logger LOGGER = LoggerFactory.getLogger(DeviceService.class);
     private final DeviceRepository deviceRepository;
+    private final UserRepository userRepository;
 
     @Autowired
-    public DeviceService(DeviceRepository deviceRepository) {
+    public DeviceService(DeviceRepository deviceRepository, UserRepository userRepository) {
         this.deviceRepository = deviceRepository;
+        this.userRepository = userRepository;
     }
 
     public List<DeviceDTO> findDevices() {
@@ -33,40 +38,56 @@ public class DeviceService {
                 .collect(Collectors.toList());
     }
 
-    public DeviceDetailsDTO findDeviceById(UUID id) {
-        Optional<Device> deviceOptional = deviceRepository.findById(id);
-        if (!deviceOptional.isPresent()) {
-            LOGGER.error("Device with id {} was not found in db", id);
-            throw new ResourceNotFoundException(Device.class.getSimpleName() + " with id: " + id);
+    public List<DeviceDTO> allDevicesByUserId(Integer user_id) {
+        Optional<User> user = userRepository.findById(user_id);
+        if (user.isPresent()) {
+            List<Device> deviceList = deviceRepository.findAllByUser(user.get());
+            List<DeviceDTO> deviceDTOList = new ArrayList<>();
+            for (Device device : deviceList) {
+                DeviceDTO deviceDTO = DeviceBuilder.toDeviceDTO(device);
+                deviceDTOList.add(deviceDTO);
+            }
+            return deviceDTOList;
         }
-        return DeviceBuilder.toDeviceDetailsDTO(deviceOptional.get());
+        return new ArrayList<>();
     }
 
-    public UUID insert(DeviceDetailsDTO deviceDTO) {
+    public DeviceDTO findDeviceById(Integer device_id) {
+        Optional<Device> deviceOptional = deviceRepository.findById(device_id);
+        if (!deviceOptional.isPresent()) {
+            LOGGER.error("Device with id {} was not found in db", device_id);
+            throw new ResourceNotFoundException(Device.class.getSimpleName() + " with id: " + device_id);
+        }
+        return DeviceBuilder.toDeviceDTO(deviceOptional.get());
+    }
+
+    public Integer insert(DeviceDTO deviceDTO) {
         Device device = DeviceBuilder.toEntity(deviceDTO);
         device = deviceRepository.save(device);
-        LOGGER.debug("Device with id {} was inserted in db", device.getId());
-        return device.getId();
+        LOGGER.debug("Device with id {} was inserted in db", device.getId_device());
+        return device.getId_device();
     }
 
-    public UUID update(UUID deviceId, DeviceDetailsDTO deviceDTO) {
+    public Device update(Integer deviceId, DeviceDTO deviceDTO) {
         Optional<Device> deviceOptional = deviceRepository.findById(deviceId);
         if (!deviceOptional.isPresent()) {
             LOGGER.error("Device with id {} was not found in db", deviceId);
-            throw new ResourceNotFoundException(Device.class.getSimpleName() + " with id: " + deviceId);
+            return null;
         }
-
         Device device = deviceOptional.get();
-        device.setDescription(deviceDTO.getDescription());
         device.setAddress(deviceDTO.getAddress());
-        device.setMaxHourlyEnergyConsumption(deviceDTO.getMaxHourlyEnergyConsumption());
-        device.setClientId(deviceDTO.getClientId());
-        deviceRepository.save(device);
-        LOGGER.debug("Device with id {} was updated in db", deviceId);
-        return device.getId();
+        device.setDescription(deviceDTO.getDescription());
+        device.setMaxHConsump(deviceDTO.getMaxHourlyConsumption());
+        Optional<User> user = userRepository.findById(deviceDTO.getId_user());
+        if (!user.isPresent()) {
+            return null;
+        }
+        device.setUser(user.get());
+        return deviceRepository.save(device);
+
     }
 
-    public void delete(UUID deviceId) {
+    public void delete(Integer deviceId) {
         Optional<Device> deviceOptional = deviceRepository.findById(deviceId);
         if (!deviceOptional.isPresent()) {
             LOGGER.error("Device with id {} was not found in db", deviceId);

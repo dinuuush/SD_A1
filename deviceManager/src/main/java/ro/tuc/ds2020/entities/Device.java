@@ -3,20 +3,18 @@ package ro.tuc.ds2020.entities;
 import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.Type;
 
+import ro.tuc.ds2020.entities.Device;
+
 import javax.persistence.*;
 import javax.persistence.Entity;
 import java.io.Serializable;
-import java.util.UUID;
 
-@Entity(name = "mydevice")
+@Entity(name = "myDevice")
 public class Device implements Serializable {
-    private static final long serialVersionUID = 1L;
 
     @Id
-    @GeneratedValue(generator = "uuid2")
-    @GenericGenerator(name = "uuid2", strategy = "uuid2")
-    @Type(type = "uuid-binary")
-    private UUID id;
+    @Column(name = "id_device", nullable = false)
+    private Integer id_device;
 
     @Column(name = "description", nullable = false)
     private String description;
@@ -24,38 +22,31 @@ public class Device implements Serializable {
     @Column(name = "address", nullable = false)
     private String address;
 
-    @Column(name = "max_hourly_energy_consumption", nullable = false)
-    private double maxHourlyEnergyConsumption;
+    @Column(name = "maxHConsump", nullable = false)
+    private Integer maxHConsump;
 
-    //@ManyToOne
-    @Column(name = "client_id", nullable = false)
-    private UUID clientId;
+    @ManyToOne
+    @JoinColumn(name = "id_user", referencedColumnName = "id_user")
+    private User user;
 
-    public Device(){
 
+    public Device() {
     }
 
-    public Device(UUID id, String description, String address, double maxHourlyEnergyConsumption, UUID clientId) {
-        this.id = id;
+    public Device(Integer id_device, String description, String address, Integer maxHConsump, User user) {
+        this.id_device = id_device;
         this.description = description;
         this.address = address;
-        this.maxHourlyEnergyConsumption = maxHourlyEnergyConsumption;
-        this.clientId = clientId;
+        this.maxHConsump = maxHConsump;
+        this.user = user;
     }
 
-    public Device(String description, String address, double maxHourlyEnergyConsumption, UUID clientId) {
-        this.description = description;
-        this.address = address;
-        this.maxHourlyEnergyConsumption = maxHourlyEnergyConsumption;
-        this.clientId = clientId;
+    public Integer getId_device() {
+        return id_device;
     }
 
-    public UUID getId() {
-        return id;
-    }
-
-    public void setId(UUID id) {
-        this.id = id;
+    public void setId_device(Integer id_device) {
+        this.id_device = id_device;
     }
 
     public String getDescription() {
@@ -74,19 +65,19 @@ public class Device implements Serializable {
         this.address = address;
     }
 
-    public double getMaxHourlyEnergyConsumption() {
-        return maxHourlyEnergyConsumption;
+    public Integer getMaxHConsump() {
+        return maxHConsump;
     }
 
-    public void setMaxHourlyEnergyConsumption(double maxHourlyEnergyConsumption) {
-        this.maxHourlyEnergyConsumption = maxHourlyEnergyConsumption;
+    public void setMaxHConsump(Integer maxHConsump) {
+        this.maxHConsump = maxHConsump;
     }
 
-    public UUID getClientId() {
-        return clientId;
+    public User getUser() {
+        return user;
     }
 
-    public void setClientId(UUID clientId) {
-        this.clientId = clientId;
+    public void setUser(User user) {
+        this.user = user;
     }
 }

@@ -1,8 +1,8 @@
 package ro.tuc.ds2020.dtos.builders;
 
 import ro.tuc.ds2020.dtos.DeviceDTO;
-import ro.tuc.ds2020.dtos.DeviceDetailsDTO;
 import ro.tuc.ds2020.entities.Device;
+import ro.tuc.ds2020.entities.User;
 
 public class DeviceBuilder {
 
@@ -10,29 +10,28 @@ public class DeviceBuilder {
     }
 
     public static DeviceDTO toDeviceDTO(Device device) {
+        Integer userId = device.getUser() != null ? device.getUser().getId_user() : null;
+
         return new DeviceDTO(
                 device.getDescription(),
                 device.getAddress(),
-                device.getMaxHourlyEnergyConsumption(),
-                device.getClientId()
-        );
-    }
-    public static DeviceDetailsDTO toDeviceDetailsDTO(Device device) {
-        return new DeviceDetailsDTO(
-                device.getId(),
-                device.getDescription(),
-                device.getAddress(),
-                device.getMaxHourlyEnergyConsumption(),
-                device.getClientId()
+                device.getId_device(),
+                device.getMaxHConsump(),
+                userId
         );
     }
 
-    public static Device toEntity(DeviceDetailsDTO deviceDetailsDTO) {
+    public static Device toEntity(DeviceDTO deviceDTO) {
+        User user = new User();
+        if (deviceDTO.getId_user() != null) {
+            user.setId_user(deviceDTO.getId_user());
+        }
         return new Device(
-                deviceDetailsDTO.getDescription(),
-                deviceDetailsDTO.getAddress(),
-                deviceDetailsDTO.getMaxHourlyEnergyConsumption(),
-                deviceDetailsDTO.getClientId()
+                deviceDTO.getId_device(),
+                deviceDTO.getDescription(),
+                deviceDTO.getAddress(),
+                deviceDTO.getMaxHourlyConsumption(),
+                user
         );
     }
 }
