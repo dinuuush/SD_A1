@@ -1,50 +1,21 @@
-import React from 'react'
-import {BrowserRouter as Router, Route, Switch} from 'react-router-dom'
-import NavigationBar from './navigation-bar'
-import Home from './home/home';
-import PersonContainer from './person/person-container'
+import React from 'react';
 
-import ErrorPage from './commons/errorhandling/error-page';
-import styles from './commons/styles/project-style.css';
+import LoginPage from './pages/LoginPage';
+import AdminPage from './pages/AdminPage';
+import UserPage from './pages/UserPage';
+import {Route, Router} from "react-router-dom";
 
-class App extends React.Component {
-
-
-    render() {
-
-        return (
-            <div className={styles.back}>
-            <Router>
-                <div>
-                    <NavigationBar />
-                    <Switch>
-
-                        <Route
-                            exact
-                            path='/'
-                            render={() => <Home/>}
-                        />
-
-                        <Route
-                            exact
-                            path='/person'
-                            render={() => <PersonContainer/>}
-                        />
-
-                        {/*Error*/}
-                        <Route
-                            exact
-                            path='/error'
-                            render={() => <ErrorPage/>}
-                        />
-
-                        <Route render={() =><ErrorPage/>} />
-                    </Switch>
-                </div>
-            </Router>
-            </div>
-        )
-    };
+function App() {
+    return (
+        <Router>
+            <Routes>
+                <Route path="/" element={<Navigate to="/login"/>}/>
+                <Route path="/login" element={<LoginPage />}/>
+                <Route path="/admin-page" element={<AdminPage />}/>
+                <Route path="/user-page" element={<UserPage />}/>
+            </Routes>
+        </Router>
+    )
 }
 
-export default App
+export default App;

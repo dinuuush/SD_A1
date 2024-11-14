@@ -14,7 +14,9 @@ import ro.tuc.ds2020.dtos.UserDTO;
 import ro.tuc.ds2020.services.UserService;
 
 import javax.validation.Valid;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
@@ -57,14 +59,17 @@ public class UserController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<String> loginUser(@RequestBody UserDTO userDTO) {
+    public ResponseEntity<?> loginUser(@RequestBody UserDTO userDTO) {
         String loginResult = userService.login(userDTO);
         if ("invalid credentials".equals(loginResult)) {
             return new ResponseEntity<>("Invalid credentials", HttpStatus.NOT_FOUND);
         }
-
-        return new ResponseEntity<>(loginResult, HttpStatus.OK);
+        Map<String, Object> response = new HashMap<>();
+        response.put("userRole", loginResult);
+        response.put("userId", userDTO.getId_user());
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
+
 
     @DeleteMapping("admin/user/deleteUser/{userId}")
     public ResponseEntity<String> deleteUser(@PathVariable Integer userId) {

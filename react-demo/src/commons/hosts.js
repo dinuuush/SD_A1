@@ -1,3 +1,6 @@
-export const HOST = {
-    backend_api: 'http://localhost:8080',
+export const HOSTUSER = {
+    backend_api: '/spring-user',
+};
+export const HOSTDEVICE = {
+    backend_api: '/spring-device',
 };

@@ -56,6 +56,15 @@ public class DeviceController {
         }
         return new ResponseEntity<>("Updated device", HttpStatus.OK);
     }
+    @GetMapping("/user/devices/{userId}")
+    public ResponseEntity<List<DeviceDTO>> getUserDevices(@PathVariable("userId") Integer userId) {
+        List<DeviceDTO> userDevices = deviceService.allDevicesByUserId(userId);
+        if (userDevices.isEmpty()) {
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        }
+        return new ResponseEntity<>(userDevices, HttpStatus.OK);
+    }
+
 
     @DeleteMapping("/admin/devices/deleteDevice/{id}")
     public ResponseEntity<Void> deleteDevice(@PathVariable("id") Integer deviceId) {
