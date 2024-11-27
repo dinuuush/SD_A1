@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
+import ro.tuc.ds2020.dtos.UserCreateDTO;
 import ro.tuc.ds2020.dtos.UserDTO;
 import ro.tuc.ds2020.dtos.builders.UserBuilder;
 import ro.tuc.ds2020.entities.User;
@@ -33,6 +34,11 @@ public class UserService {
                 .collect(Collectors.toList());
     }
 
+    public boolean existsById(Integer userId) {
+        return userRepository.existsById(userId);
+    }
+
+
     public UserDTO findUserById(Integer id) {
         Optional<User> userOptional = userRepository.findById(id);
         if (!userOptional.isPresent()) {
@@ -42,8 +48,8 @@ public class UserService {
         return UserBuilder.toUserDTO(userOptional.get());
     }
 
-    public Integer insert(UserDTO userDTO) {
-        User user = UserBuilder.toEntity(userDTO);
+    public Integer insert(UserCreateDTO userCreateDTO) {
+        User user = UserBuilder.toEntity(userCreateDTO);
         user = userRepository.save(user);
         LOGGER.debug("User with id {} was inserted in db", user.getId());
         return user.getId();

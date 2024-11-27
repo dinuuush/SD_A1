@@ -6,11 +6,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.hateoas.Link;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
+import ro.tuc.ds2020.dtos.UserCreateDTO;
 import ro.tuc.ds2020.dtos.UserDTO;
+import ro.tuc.ds2020.dtos.builders.UserBuilder;
+import ro.tuc.ds2020.entities.User;
 import ro.tuc.ds2020.services.UserService;
 
 import javax.validation.Valid;
@@ -27,12 +29,10 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 public class UserController {
     private static final Logger LOGGER = LoggerFactory.getLogger(UserController.class);
     private final UserService userService;
-    RestTemplate restTemplate;
 
     @Autowired
     public UserController(UserService userService) {
         this.userService = userService;
-        this.restTemplate = new RestTemplate();
     }
 
     @GetMapping("admin/user/getUsers")
@@ -70,43 +70,73 @@ public class UserController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-
     @DeleteMapping("admin/user/deleteUser/{userId}")
     public ResponseEntity<String> deleteUser(@PathVariable Integer userId) {
-        try {
-            userService.delete(userId);
-        } catch (ResourceNotFoundException e) {
+        if (!userService.existsById(userId)) {
             LOGGER.error("User with ID {} not found, cannot delete.", userId);
             return new ResponseEntity<>("User not found", HttpStatus.NOT_FOUND);
         }
+        String deviceManagerUrl = "http://localhost:8081/admin/devices/deleteUser/" + userId;
 
-        ////////////////////////////
-        String deviceManagerUrl = "http://localhost:8081/deleteuser";
-        String deleteUrl = deviceManagerUrl + "/" + userId;
         try {
-            restTemplate.delete(deleteUrl);
+            RestTemplate restTemplate = new RestTemplate();
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+
+            HttpEntity<String> requestEntity = new HttpEntity<>(headers);
+            ResponseEntity<String> response = restTemplate.exchange(
+                    deviceManagerUrl,
+                    HttpMethod.DELETE,
+                    requestEntity,
+                    String.class
+            );
         } catch (Exception e) {
             LOGGER.error("Failed to notify deviceManager to delete user ID {}: {}", userId, e.getMessage());
-            return new ResponseEntity<>("User deleted, but failed to notify device manager.", HttpStatus.INTERNAL_SERVER_ERROR);
+            return new ResponseEntity<>("Failed to notify device manager.", HttpStatus.INTERNAL_SERVER_ERROR);
         }
-        return new ResponseEntity<>("User deleted and device manager notified successfully.", HttpStatus.NO_CONTENT);
+        try {
+            userService.delete(userId);
+            LOGGER.info("User with ID {} deleted successfully from the local database.", userId);
+            return new ResponseEntity<>("User deleted and device manager notified successfully.", HttpStatus.NO_CONTENT);
+        } catch (ResourceNotFoundException e) {
+            LOGGER.error("User with ID {} not found in database during deletion process.", userId);
+            return new ResponseEntity<>("User not found during deletion.", HttpStatus.NOT_FOUND);
+        } catch (Exception e) {
+            LOGGER.error("Failed to delete user with ID {}: {}", userId, e.getMessage());
+            return new ResponseEntity<>("Failed to delete user.", HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 
 
     @PostMapping("admin/user/addUser")
-    public ResponseEntity<String> addUser(@RequestBody UserDTO userDTO) {
-        Integer clientId = userService.insert(userDTO);
-        //////////////////////////////////////
-        String deviceManagerUrl = "hhttp://localhost:8081/adduser";
-        String updateUrl = deviceManagerUrl + "/" + clientId;
+    public ResponseEntity<String> addUser(@RequestBody UserCreateDTO userCreateDTO) {
+        Integer clientId = userService.insert(userCreateDTO);
+        User user = UserBuilder.toEntity(userCreateDTO);
+        user.setId(clientId);
+
+        String deviceManagerUrl = "http://localhost:8081/admin/devices/insertUser/" + clientId;
+
         try {
-            restTemplate.postForObject(updateUrl, clientId, Integer.class);
+            RestTemplate restTemplate = new RestTemplate();
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+
+            HttpEntity<String> requestEntity = new HttpEntity<>(headers);
+            ResponseEntity<String> response = restTemplate.exchange(
+                    deviceManagerUrl,
+                    HttpMethod.POST,
+                    requestEntity,
+                    String.class
+            );
+
         } catch (Exception e) {
             LOGGER.error("Failed to send client ID {} to deviceManager: {}", clientId, e.getMessage());
-            return new ResponseEntity<>("Failed to create client and notify device manager.", HttpStatus.INTERNAL_SERVER_ERROR);
+            return new ResponseEntity<>("Failed to notify device manager.", HttpStatus.INTERNAL_SERVER_ERROR);
         }
 
         return new ResponseEntity<>("Client created and device manager notified successfully.", HttpStatus.CREATED);
     }
+
 
 }

@@ -38,6 +38,21 @@ public class DeviceService {
                 .collect(Collectors.toList());
     }
 
+    public void deleteAllDevicesByUserId(Integer userId) {
+        Optional<User> userOptional = userRepository.findById(userId);
+        if (userOptional.isPresent()) {
+            User user = userOptional.get();
+            List<Device> devices = deviceRepository.findAllByUser(user);
+            if (!devices.isEmpty()) {
+                LOGGER.info("Deleting {} devices linked to user with ID {}", devices.size(), userId);
+                deviceRepository.deleteAll(devices);
+            }
+        } else {
+            LOGGER.warn("User with ID {} not found while trying to delete devices.", userId);
+        }
+    }
+
+
     public List<DeviceDTO> allDevicesByUserId(Integer user_id) {
         Optional<User> user = userRepository.findById(user_id);
         if (user.isPresent()) {

@@ -12,13 +12,16 @@ import java.util.List;
 @Service
 public class UserService {
     private final UserRepository userRepository;
+    private final DeviceService deviceService;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, DeviceService deviceService) {
         this.userRepository = userRepository;
+        this.deviceService = deviceService;
     }
 
     public Integer deleteUser(Integer userId) {
         if (userRepository.existsById(userId)) {
+            deviceService.deleteAllDevicesByUserId(userId);
             userRepository.deleteById(userId);
             return 1;
         }

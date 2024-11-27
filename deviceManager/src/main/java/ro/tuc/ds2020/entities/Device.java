@@ -26,7 +26,7 @@ public class Device implements Serializable {
     private Integer maxHConsump;
 
     @ManyToOne
-    @JoinColumn(name = "id_user", referencedColumnName = "id_user")
+    @JoinColumn(name = "id_user", referencedColumnName = "id_user", nullable = false)
     private User user;
 
 

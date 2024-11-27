@@ -5,7 +5,7 @@ import ro.tuc.ds2020.entities.UserRole;
 
 import java.util.Objects;
 
-public class UserDTO extends RepresentationModel<UserDTO> {
+public class UserDTO extends RepresentationModel<UserDTO> { // for update get and delete
     private Integer id_user;
     private String name;
     private UserRole role;

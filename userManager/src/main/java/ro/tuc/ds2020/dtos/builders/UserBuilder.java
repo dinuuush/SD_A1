@@ -1,5 +1,6 @@
 package ro.tuc.ds2020.dtos.builders;
 
+import ro.tuc.ds2020.dtos.UserCreateDTO;
 import ro.tuc.ds2020.dtos.UserDTO;
 import ro.tuc.ds2020.entities.User;
 
@@ -14,5 +15,13 @@ public class UserBuilder {
 
     public static User toEntity(UserDTO userDTO) {
         return new User(userDTO.getId_user(), userDTO.getName(), userDTO.getRole(), userDTO.getPassword());
+    }
+
+    public static User toEntity(UserCreateDTO userCreateDTO) {
+        return new User(null, userCreateDTO.getName(), userCreateDTO.getRole(), userCreateDTO.getPassword());
+    }
+
+    public static UserCreateDTO toUserCreateDTO(User user) {
+        return new UserCreateDTO(user.getName(), user.getRole(), user.getPassword());
     }
 }

@@ -12,6 +12,7 @@ public class User  implements Serializable{
 
     @Id
     @Column(name = "id_user", nullable = false)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id_user;
 
     @Column(name = "name", nullable = false)
@@ -28,6 +29,12 @@ public class User  implements Serializable{
 
     public User(Integer id_user, String name, UserRole role, String password) {
         this.id_user = id_user;
+        this.name = name;
+        this.role = role;
+        this.password = password;
+    }
+
+    public User( String name, UserRole role, String password) {
         this.name = name;
         this.role = role;
         this.password = password;
