@@ -39,6 +39,10 @@ public class User  implements Serializable{
         this.role = role;
         this.password = password;
     }
+    public User( String name,String password) {
+        this.name = name;
+        this.password = password;
+    }
 
     public Integer getId() {
         return id_user;

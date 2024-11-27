@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
+import ro.tuc.ds2020.dtos.DeviceCreateDTO;
 import ro.tuc.ds2020.dtos.DeviceDTO;
 import ro.tuc.ds2020.dtos.builders.DeviceBuilder;
 import ro.tuc.ds2020.entities.Device;
@@ -76,28 +77,23 @@ public class DeviceService {
         return DeviceBuilder.toDeviceDTO(deviceOptional.get());
     }
 
-    public Integer insert(DeviceDTO deviceDTO) {
-        Device device = DeviceBuilder.toEntity(deviceDTO);
+    public Integer insert(DeviceCreateDTO deviceCreateDTO) {
+        Device device = DeviceBuilder.toEntity(deviceCreateDTO);
         device = deviceRepository.save(device);
         LOGGER.debug("Device with id {} was inserted in db", device.getId_device());
         return device.getId_device();
     }
 
-    public Device update(Integer deviceId, DeviceDTO deviceDTO) {
+    public Device update(Integer deviceId, DeviceCreateDTO deviceCreateDTO) {
         Optional<Device> deviceOptional = deviceRepository.findById(deviceId);
         if (!deviceOptional.isPresent()) {
             LOGGER.error("Device with id {} was not found in db", deviceId);
             return null;
         }
         Device device = deviceOptional.get();
-        device.setAddress(deviceDTO.getAddress());
-        device.setDescription(deviceDTO.getDescription());
-        device.setMaxHConsump(deviceDTO.getMaxHourlyConsumption());
-        Optional<User> user = userRepository.findById(deviceDTO.getId_user());
-        if (!user.isPresent()) {
-            return null;
-        }
-        device.setUser(user.get());
+        device.setAddress(deviceCreateDTO.getAddress());
+        device.setDescription(deviceCreateDTO.getDescription());
+        device.setMaxHConsump(deviceCreateDTO.getMaxHourlyConsumption());
         return deviceRepository.save(device);
 
     }
@@ -110,5 +106,22 @@ public class DeviceService {
         }
         deviceRepository.deleteById(deviceId);
         LOGGER.debug("Device with id {} was deleted from db", deviceId);
+    }
+
+    public boolean linkDeviceToUser(Integer deviceId, Integer userId) {
+        Device device = deviceRepository.findById(deviceId).orElse(null);
+        if (device == null) {
+            return false;
+        }
+        if (device.getUser() != null) {
+            return false;
+        }
+        User user = userRepository.findById(userId).orElse(null);
+        if (user == null) {
+            return false;
+        }
+        device.setUser(user);
+        deviceRepository.save(device);
+        return true;
     }
 }

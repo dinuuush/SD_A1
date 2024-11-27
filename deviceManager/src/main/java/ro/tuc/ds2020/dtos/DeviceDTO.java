@@ -1,6 +1,7 @@
 package ro.tuc.ds2020.dtos;
 
 import org.springframework.hateoas.RepresentationModel;
+import ro.tuc.ds2020.entities.User;
 
 import java.util.UUID;
 
@@ -9,17 +10,17 @@ public class DeviceDTO extends RepresentationModel<DeviceDTO>  {
     private String description;
     private String address;
     private Integer maxHourlyConsumption;
-    private Integer id_user;
+    private User user;
 
     public DeviceDTO() {
     }
 
-    public DeviceDTO(String description, String address, Integer id_device, Integer maxHourlyConsumption, Integer id_user) {
+    public DeviceDTO(String description, String address, Integer id_device, Integer maxHourlyConsumption, User user) {
         this.description = description;
         this.address = address;
         this.id_device = id_device;
         this.maxHourlyConsumption = maxHourlyConsumption;
-        this.id_user = id_user;
+        this.user = user;
     }
 
     public Integer getId_device() {
@@ -54,11 +55,11 @@ public class DeviceDTO extends RepresentationModel<DeviceDTO>  {
         this.maxHourlyConsumption = maxHourlyConsumption;
     }
 
-    public Integer getId_user() {
-        return id_user;
+    public User getUser() {
+        return user;
     }
 
-    public void setId_user(Integer id_user) {
-        this.id_user = id_user;
+    public void setUser(User user) {
+        this.user = user;
     }
 }

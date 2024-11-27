@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
+import ro.tuc.ds2020.dtos.LoginDTO;
 import ro.tuc.ds2020.dtos.UserCreateDTO;
 import ro.tuc.ds2020.dtos.UserDTO;
 import ro.tuc.ds2020.dtos.builders.UserBuilder;
@@ -85,9 +86,9 @@ public class UserService {
 
         return userDTOList;
     }
-    public String login(UserDTO userDTO) {
-        String name = userDTO.getName();
-        String password = userDTO.getPassword();
+    public String login(LoginDTO loginDTO) {
+        String name = loginDTO.getName();
+        String password = loginDTO.getPassword();
         User userLogIn = userRepository.findUserByName(name);
         if (userLogIn == null) {
             return "invalid credentials";
@@ -95,6 +96,6 @@ public class UserService {
         if (!userLogIn.getPassword().equals(password)) {
             return "invalid credentials";
         }
-        return userLogIn.getRole().toString();
+        return userLogIn.getId() + ":" + userLogIn.getRole().toString();
     }
 }

@@ -9,6 +9,7 @@ import org.springframework.hateoas.Link;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
+import ro.tuc.ds2020.dtos.LoginDTO;
 import ro.tuc.ds2020.dtos.UserCreateDTO;
 import ro.tuc.ds2020.dtos.UserDTO;
 import ro.tuc.ds2020.dtos.builders.UserBuilder;
@@ -36,9 +37,9 @@ public class UserController {
     }
 
     @GetMapping("admin/user/getUsers")
-    public List<UserDTO> getUsers() {
+    public ResponseEntity<List<UserDTO>> getUsers() {
         List<UserDTO> userDTOs = userService.findUser();
-        return userDTOs;
+        return new ResponseEntity<>(userDTOs, HttpStatus.OK);
     }
 
     @GetMapping("admin/user/getUser/{id}")
@@ -59,15 +60,13 @@ public class UserController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> loginUser(@RequestBody UserDTO userDTO) {
-        String loginResult = userService.login(userDTO);
+    public ResponseEntity<?> loginUser(@RequestBody LoginDTO loginDTO) {
+        String loginResult = userService.login(loginDTO);
         if ("invalid credentials".equals(loginResult)) {
             return new ResponseEntity<>("Invalid credentials", HttpStatus.NOT_FOUND);
         }
-        Map<String, Object> response = new HashMap<>();
-        response.put("userRole", loginResult);
-        response.put("userId", userDTO.getId_user());
-        return new ResponseEntity<>(response, HttpStatus.OK);
+        System.out.println(loginResult);
+        return new ResponseEntity<>(loginResult, HttpStatus.OK);
     }
 
     @DeleteMapping("admin/user/deleteUser/{userId}")

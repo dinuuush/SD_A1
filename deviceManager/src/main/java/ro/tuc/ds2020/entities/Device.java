@@ -14,6 +14,7 @@ public class Device implements Serializable {
 
     @Id
     @Column(name = "id_device", nullable = false)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id_device;
 
     @Column(name = "description", nullable = false)
@@ -25,8 +26,8 @@ public class Device implements Serializable {
     @Column(name = "maxHConsump", nullable = false)
     private Integer maxHConsump;
 
-    @ManyToOne
-    @JoinColumn(name = "id_user", referencedColumnName = "id_user", nullable = false)
+    @ManyToOne(optional = true)
+    @JoinColumn(name = "id_user", referencedColumnName = "id_user", nullable = true)
     private User user;
 
 
@@ -40,6 +41,21 @@ public class Device implements Serializable {
         this.maxHConsump = maxHConsump;
         this.user = user;
     }
+
+    public Device(String description, String address, Integer maxHConsump, User user) {
+        this.description = description;
+        this.address = address;
+        this.maxHConsump = maxHConsump;
+        this.user = user;
+    }
+
+    public Device(String description, String address, Integer maxHConsump) {
+        this.description = description;
+        this.address = address;
+        this.maxHConsump = maxHConsump;
+    }
+
+
 
     public Integer getId_device() {
         return id_device;

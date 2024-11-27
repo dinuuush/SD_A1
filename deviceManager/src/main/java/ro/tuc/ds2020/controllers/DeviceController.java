@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import ro.tuc.ds2020.dtos.DeviceCreateDTO;
 import ro.tuc.ds2020.dtos.DeviceDTO;
 import ro.tuc.ds2020.entities.Device;
 import ro.tuc.ds2020.services.DeviceService;
@@ -37,8 +38,8 @@ public class DeviceController {
     }
 
     @PostMapping("/admin/devices/insertDevice")
-    public ResponseEntity<Integer> insertDevice(@RequestBody DeviceDTO deviceDTO) {
-        Integer deviceId = deviceService.insert(deviceDTO);
+    public ResponseEntity<Integer> insertDevice(@RequestBody DeviceCreateDTO deviceCreateDTO) {
+        Integer deviceId = deviceService.insert(deviceCreateDTO);
         return new ResponseEntity<>(deviceId, HttpStatus.CREATED);
     }
 
@@ -48,14 +49,28 @@ public class DeviceController {
         return new ResponseEntity<>(device, HttpStatus.OK);
     }
 
+    @PutMapping("/admin/devices/linkDeviceToUser/{deviceId}/{userId}")
+    public ResponseEntity<String> linkDeviceToUser(@PathVariable("deviceId") Integer deviceId,
+                                                   @PathVariable("userId") Integer userId) {
+        boolean isLinked = deviceService.linkDeviceToUser(deviceId, userId);
+
+        if (!isLinked) {
+            return new ResponseEntity<>("Not permitted", HttpStatus.NOT_FOUND);
+        }
+
+        return new ResponseEntity<>("Device successfully linked to User", HttpStatus.OK);
+    }
+
+
     @PutMapping(value = "/admin/devices/updateDevice/{id}")
-    public ResponseEntity<String> updateDevice(@PathVariable("id") Integer deviceId, @Valid @RequestBody DeviceDTO deviceDTO) {
-        Device updatedDeviceId = deviceService.update(deviceId, deviceDTO);
+    public ResponseEntity<String> updateDevice(@PathVariable("id") Integer deviceId, @Valid @RequestBody DeviceCreateDTO deviceCreateDTO) {
+        Device updatedDeviceId = deviceService.update(deviceId, deviceCreateDTO);
         if(updatedDeviceId == null) {
             return new ResponseEntity<>("Device could not be updated",HttpStatus.NOT_FOUND);
         }
         return new ResponseEntity<>("Updated device", HttpStatus.OK);
     }
+
     @GetMapping("/user/devices/{userId}")
     public ResponseEntity<List<DeviceDTO>> getUserDevices(@PathVariable("userId") Integer userId) {
         List<DeviceDTO> userDevices = deviceService.allDevicesByUserId(userId);
