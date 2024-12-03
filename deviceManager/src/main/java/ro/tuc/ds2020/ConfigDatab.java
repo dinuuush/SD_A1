@@ -63,7 +63,7 @@ public class ConfigDatab {
                 deviceRepository.save(new Device(107, "Air Purifier", "543 Birch Blvd", 110, user7));
                 deviceRepository.save(new Device(108, "Water Heater", "678 Willow Way", 200, user8));
                 deviceRepository.save(new Device(109, "Smart Lock", "159 Spruce Ct", 30, user9));
-                deviceRepository.save(new Device(110, "Robot Vacuum", "246 Maple Ave", 60, user10));
+                deviceRepository.save(new Device(110, "Robot Vacuum", "246 Maple Ave", 60, null));
 
                 System.out.println("Initialized database with 10 devices linked to 10 users.");
             }
