@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { HOSTUSER, HOSTDEVICE } from '../hosts.js';
 
 const ClientDashboard = () => {
   const [devices, setDevices] = useState<any[]>([]);
@@ -12,8 +13,11 @@ const ClientDashboard = () => {
   useEffect(() => {
     if (userId) {
       console.log("Fetching devices for userId:", userId);
+
+      const apiUrl = `${HOSTDEVICE.backend_api}/user/devices/${userId}`;
+
       axios
-        .get(`http://localhost:8081/user/devices/${userId}`)
+        .get(apiUrl)
         .then((response) => {
           console.log("Response from backend:", response);
           if (Array.isArray(response.data)) {

@@ -5,10 +5,9 @@ import Button from "./Button";
 const AdminDashboard = () => {
   const navigate = useNavigate();
 
-  // Handle logout function
   const handleLogout = () => {
-    sessionStorage.clear(); // Clear session storage or any other auth data
-    navigate("/"); // Redirect to the login page or home page
+    sessionStorage.clear(); 
+    navigate("/"); 
   };
 
   return (

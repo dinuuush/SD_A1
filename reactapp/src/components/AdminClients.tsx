@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { HOSTUSER, HOSTDEVICE } from '../hosts.js';
+
 
 const AdminClients = () => {
   const [clients, setClients] = useState<any[]>([]);
@@ -23,8 +25,10 @@ const AdminClients = () => {
   }, []);
 
   const fetchClients = () => {
+    const apiUrl = `${HOSTUSER.backend_api}/admin/user/getUsers`;
+
     axios
-      .get("http://localhost:8082/admin/user/getUsers")
+      .get(apiUrl)
       .then((response) => {
         if (Array.isArray(response.data)) {
           setClients(response.data);
@@ -50,8 +54,10 @@ const AdminClients = () => {
       password: newClient.password,
     };
 
+    const apiUrl = `${HOSTUSER.backend_api}/admin/user/addUser`;
+
     axios
-      .post("http://localhost:8082/admin/user/addUser", userCreateDTO)
+      .post(apiUrl, userCreateDTO)
       .then(() => {
         setShowAddClientForm(false);
         fetchClients();
@@ -69,9 +75,11 @@ const AdminClients = () => {
       password: updatedClient.password,
     };
 
+    const apiUrl = `${HOSTUSER.backend_api}/admin/user/updateUser/${clientId}`;
+
     axios
       .put(
-        `http://localhost:8082/admin/user/updateUser/${clientId}`,
+        apiUrl,
         clientToUpdate
       )
       .then(() => {
@@ -82,8 +90,10 @@ const AdminClients = () => {
   };
 
   const deleteClient = (id: number) => {
+    const apiUrl = `${HOSTUSER.backend_api}/admin/user/deleteUser/${id}`;
+
     axios
-      .delete(`http://localhost:8082/admin/user/deleteUser/${id}`)
+      .delete(apiUrl)
       .then(() => {
         fetchClients();
       })

@@ -40,8 +40,6 @@ const Login = () => {
         } else if (role === "CLIENT") {
           navigate("/client-dashboard");
         }
-
-        // If login is successful
         setSuccessMessage(`Login Successful: ${response.data}`);
       } catch (error) {
         if (axios.isAxiosError(error)) {

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { HOSTUSER, HOSTDEVICE } from '../hosts.js';
 
 const AdminDevices = () => {
   const [devices, setDevices] = useState<any[]>([]);
@@ -30,7 +31,7 @@ const AdminDevices = () => {
 
   const fetchDevices = () => {
     axios
-      .get("http://localhost:8081/admin/devices/getDevices")
+      .get(`${HOSTDEVICE}/admin/devices/getDevices`)
       .then((response) => {
         if (Array.isArray(response.data)) {
           setDevices(response.data);
@@ -47,7 +48,7 @@ const AdminDevices = () => {
 
   const fetchUsers = () => {
     axios
-      .get("http://localhost:8082/admin/user/getUsers")
+      .get(`${HOSTUSER}/admin/user/getUsers`)
       .then((response) => {
         console.log("Fetched Users:", response.data);
         setUsers(response.data);
@@ -58,13 +59,14 @@ const AdminDevices = () => {
       });
   };
 
+
   const handleLogout = () => {
     navigate("/admin-dashboard");
   };
 
   const handleAddDevice = () => {
     axios
-      .post("http://localhost:8081/admin/devices/insertDevice", newDevice)
+      .post(`${HOSTDEVICE}/admin/devices/insertDevice`, newDevice)
       .then(() => {
         setShowAddDeviceForm(false);
         fetchDevices();
@@ -81,30 +83,31 @@ const AdminDevices = () => {
 
     axios
       .put(
-        `http://localhost:8081/admin/devices/updateDevice/${deviceId}`,
+        `${HOSTDEVICE}/admin/devices/updateDevice/${deviceId}`,
         deviceToUpdate
       )
       .then(() => {
-        setShowUpdateDeviceForm(false); // Hide the form after successful update
-        fetchDevices(); // Refresh the device list after the update
+        setShowUpdateDeviceForm(false); 
+        fetchDevices(); 
       })
       .catch((error) => console.error("Error updating device:", error));
   };
 
   const deleteDevice = (id: number) => {
     axios
-      .delete(`http://localhost:8081/admin/devices/deleteDevice/${id}`)
+      .delete(`${HOSTDEVICE}/admin/devices/deleteDevice/${id}`)
       .then(() => {
         fetchDevices();
       })
       .catch((error) => console.error("Error deleting device:", error));
   };
 
+
   const linkDevice = () => {
     if (selectedDeviceId && selectedUserId) {
       axios
         .put(
-          `http://localhost:8081/admin/devices/linkDeviceToUser/${selectedDeviceId}/${selectedUserId}`
+          `${HOSTDEVICE}/admin/devices/linkDeviceToUser/${selectedDeviceId}/${selectedUserId}`
         )
         .then(() => {
           setShowLinkDeviceForm(false);
@@ -116,11 +119,9 @@ const AdminDevices = () => {
 
   const unlinkDevice = (deviceId: number) => {
     axios
-      .put(
-        `http://localhost:8081/admin/devices/unlinkDeviceFromUser/${deviceId}`
-      )
+      .put(`${HOSTDEVICE}/admin/devices/unlinkDeviceFromUser/${deviceId}`)
       .then(() => {
-        fetchDevices(); // Refresh the device list after unlinking
+        fetchDevices();
       })
       .catch((error) => console.error("Error unlinking device:", error));
   };
