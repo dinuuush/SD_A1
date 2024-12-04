@@ -4,6 +4,8 @@ import Login from "./components/Login";
 import AdminDashboard from "./components/AdminDashboard";
 import ClientDashboard from "./components/ClientDashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
+import AdminClients from "./components/AdminClients";
+import AdminDevices from "./components/AdminDevices";
 
 const App = () => {
   return (
@@ -15,6 +17,22 @@ const App = () => {
           element={
             <ProtectedRoute allowedRoles={["ADMIN"]}>
               <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin-clients"
+          element={
+            <ProtectedRoute allowedRoles={["ADMIN"]}>
+              <AdminClients />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin-devices"
+          element={
+            <ProtectedRoute allowedRoles={["ADMIN"]}>
+              <AdminDevices />
             </ProtectedRoute>
           }
         />
