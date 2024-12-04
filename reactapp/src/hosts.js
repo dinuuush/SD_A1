@@ -1,6 +1,6 @@
 export const HOSTUSER = {
-    backend_api: '/spring-user',
+    backend_api: '/backendUser',
 };
 export const HOSTDEVICE = {
-    backend_api: '/spring-device',
+    backend_api: '/backendDevice',
 };
