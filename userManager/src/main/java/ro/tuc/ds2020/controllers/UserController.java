@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.hateoas.Link;
 import org.springframework.http.*;
@@ -28,6 +29,9 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 @RestController
 @CrossOrigin
 public class UserController {
+    @Value("${SPRING_DEVICE_API:localhost}")
+    private String deviceURL;
+
     private static final Logger LOGGER = LoggerFactory.getLogger(UserController.class);
     private final UserService userService;
 
@@ -75,7 +79,7 @@ public class UserController {
             LOGGER.error("User with ID {} not found, cannot delete.", userId);
             return new ResponseEntity<>("User not found", HttpStatus.NOT_FOUND);
         }
-        String deviceManagerUrl = "http://localhost:8081/admin/devices/deleteUser/" + userId;
+        String deviceManagerUrl = deviceURL + "admin/devices/deleteUser/" + userId;
 
         try {
             RestTemplate restTemplate = new RestTemplate();
@@ -113,7 +117,9 @@ public class UserController {
         User user = UserBuilder.toEntity(userCreateDTO);
         user.setId(clientId);
 
-        String deviceManagerUrl = "http://localhost:8081/admin/devices/insertUser/" + clientId;
+
+
+        String deviceManagerUrl = deviceURL +  "admin/devices/insertUser/" + clientId;
 
         try {
             RestTemplate restTemplate = new RestTemplate();

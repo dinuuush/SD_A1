@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import Button from "./Button";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { HOSTUSER, HOSTDEVICE } from '../hosts.js';
 
 const Login = () => {
   const [name, setName] = useState("");
@@ -17,8 +18,11 @@ const Login = () => {
 
     if (name && password) {
       console.log("Attempting to send login request:", { name, password });
+
+      const apiUrl = `${HOSTUSER.backend_api}/login`;
+
       try {
-        const response = await axios.post("http://localhost:8082/login", {
+        const response = await axios.post(apiUrl, {
           name,
           password,
         });
