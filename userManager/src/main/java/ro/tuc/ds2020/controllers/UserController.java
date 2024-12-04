@@ -49,9 +49,9 @@ public class UserController {
     }
 
     @PutMapping("admin/user/updateUser/{userId}")
-    public ResponseEntity<String> updateUser(@PathVariable Integer userId, @RequestBody UserDTO userDTO) {
+    public ResponseEntity<String> updateUser(@PathVariable Integer userId, @RequestBody UserCreateDTO userCreateDTO) {
         try {
-            userService.update(userId, userDTO);
+            userService.update(userId, userCreateDTO);
         } catch (ResourceNotFoundException e) {
             LOGGER.error("User with ID {} not found, cannot update.", userId);
             return new ResponseEntity<>("User not found", HttpStatus.NOT_FOUND);

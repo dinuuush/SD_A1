@@ -61,6 +61,18 @@ public class DeviceController {
         return new ResponseEntity<>("Device successfully linked to User", HttpStatus.OK);
     }
 
+    @PutMapping("/admin/devices/unlinkDeviceFromUser/{deviceId}")
+    public ResponseEntity<String> unlinkDeviceFromUser(@PathVariable("deviceId") Integer deviceId) {
+        boolean isUnlinked = deviceService.unlinkDeviceFromUser(deviceId);
+
+        if (!isUnlinked) {
+            return new ResponseEntity<>("Device could not be unlinked or no user was linked", HttpStatus.NOT_FOUND);
+        }
+
+        return new ResponseEntity<>("Device successfully unlinked from user", HttpStatus.OK);
+    }
+
+
 
     @PutMapping(value = "/admin/devices/updateDevice/{id}")
     public ResponseEntity<String> updateDevice(@PathVariable("id") Integer deviceId, @Valid @RequestBody DeviceCreateDTO deviceCreateDTO) {

@@ -4,9 +4,13 @@ import { useNavigate } from "react-router-dom";
 
 const AdminDevices = () => {
   const [devices, setDevices] = useState<any[]>([]);
+  const [users, setUsers] = useState<any[]>([]);
   const [errorMessage, setErrorMessage] = useState<string>("");
   const [showAddDeviceForm, setShowAddDeviceForm] = useState(false);
   const [showUpdateDeviceForm, setShowUpdateDeviceForm] = useState(false);
+  const [showLinkDeviceForm, setShowLinkDeviceForm] = useState(false);
+  const [selectedDeviceId, setSelectedDeviceId] = useState<number | null>(null);
+  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [newDevice, setNewDevice] = useState({
     description: "",
     address: "",
@@ -38,6 +42,19 @@ const AdminDevices = () => {
       .catch((error) => {
         console.error("Error fetching devices:", error);
         setErrorMessage("Error loading devices.");
+      });
+  };
+
+  const fetchUsers = () => {
+    axios
+      .get("http://localhost:8082/admin/user/getUsers")
+      .then((response) => {
+        console.log("Fetched Users:", response.data);
+        setUsers(response.data);
+      })
+      .catch((error) => {
+        console.error("Error fetching users:", error);
+        setErrorMessage("Error loading users.");
       });
   };
 
@@ -78,14 +95,40 @@ const AdminDevices = () => {
     axios
       .delete(`http://localhost:8081/admin/devices/deleteDevice/${id}`)
       .then(() => {
-        fetchDevices(); // Refresh the device list after deletion
+        fetchDevices();
       })
       .catch((error) => console.error("Error deleting device:", error));
   };
 
-  const linkDevice = (id: number) => {
-    // Implement the logic for linking a device here
-    console.log(`Linking device with ID: ${id}`);
+  const linkDevice = () => {
+    if (selectedDeviceId && selectedUserId) {
+      axios
+        .put(
+          `http://localhost:8081/admin/devices/linkDeviceToUser/${selectedDeviceId}/${selectedUserId}`
+        )
+        .then(() => {
+          setShowLinkDeviceForm(false);
+          fetchDevices();
+        })
+        .catch((error) => console.error("Error linking device:", error));
+    }
+  };
+
+  const unlinkDevice = (deviceId: number) => {
+    axios
+      .put(
+        `http://localhost:8081/admin/devices/unlinkDeviceFromUser/${deviceId}`
+      )
+      .then(() => {
+        fetchDevices(); // Refresh the device list after unlinking
+      })
+      .catch((error) => console.error("Error unlinking device:", error));
+  };
+
+  const openLinkDeviceForm = (deviceId: number) => {
+    setSelectedDeviceId(deviceId);
+    setShowLinkDeviceForm(true);
+    fetchUsers();
   };
 
   const openUpdateForm = (device: any) => {
@@ -96,7 +139,7 @@ const AdminDevices = () => {
   return (
     <div style={containerStyle}>
       <div style={headerStyle}>
-        <h1>Welcome to the Admin Dashboard</h1>
+        <h1>Hi, Admin!</h1>
         <button onClick={handleLogout} style={logoutButtonStyle}>
           Back
         </button>
@@ -135,12 +178,19 @@ const AdminDevices = () => {
                 >
                   Delete
                 </button>
-                {!device.user && (
+                {!device.user ? (
                   <button
-                    onClick={() => linkDevice(device.id_device)}
+                    onClick={() => openLinkDeviceForm(device.id_device)}
                     style={linkButtonStyle}
                   >
                     Link
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => unlinkDevice(device.id_device)}
+                    style={unlinkButtonStyle}
+                  >
+                    Unlink
                   </button>
                 )}
                 <button
@@ -151,7 +201,7 @@ const AdminDevices = () => {
                       maxHourlyConsumption: device.maxHourlyConsumption,
                       id_device: device.id_device,
                     });
-                    setShowUpdateDeviceForm(true); // Show the update form when clicked
+                    setShowUpdateDeviceForm(true);
                   }}
                   style={updateButtonStyle}
                 >
@@ -205,7 +255,27 @@ const AdminDevices = () => {
         </div>
       )}
 
-      {/* Add Device Form */}
+      {showLinkDeviceForm && (
+        <div style={formStyle}>
+          <h3>Link Device to User</h3>
+          <select
+            onChange={(e) => setSelectedUserId(Number(e.target.value))}
+            defaultValue=""
+          >
+            <option value="" disabled>
+              Select User
+            </option>
+            {users.map((user: any) => (
+              <option key={user.id_user} value={user.id_user}>
+                {user.name}
+              </option>
+            ))}
+          </select>
+          <button onClick={linkDevice}>Link Device</button>
+          <button onClick={() => setShowLinkDeviceForm(false)}>Cancel</button>
+        </div>
+      )}
+
       {showAddDeviceForm && (
         <div style={formStyle}>
           <h3>Add New Device</h3>
@@ -244,7 +314,6 @@ const AdminDevices = () => {
   );
 };
 
-// Styles for the buttons
 const containerStyle: React.CSSProperties = {
   padding: "20px",
 };
@@ -289,6 +358,16 @@ const deviceItemStyle: React.CSSProperties = {
 
 const deviceDetailStyle: React.CSSProperties = {
   flex: "1 1 auto",
+};
+
+const unlinkButtonStyle: React.CSSProperties = {
+  padding: "5px 10px",
+  backgroundColor: "#ff4d4f",
+  color: "white",
+  border: "none",
+  borderRadius: "5px",
+  cursor: "pointer",
+  marginLeft: "10px",
 };
 
 const addButtonStyle: React.CSSProperties = {

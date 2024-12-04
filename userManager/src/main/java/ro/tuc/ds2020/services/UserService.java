@@ -56,16 +56,16 @@ public class UserService {
         return user.getId();
     }
 
-    public void update(Integer userId, UserDTO userDTO) {
+    public void update(Integer userId, UserCreateDTO userCreateDTO) {
         User existingUser = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException(User.class.getSimpleName() + " with id: " + userId));
-        existingUser.setName(userDTO.getName());
-        existingUser.setRole(userDTO.getRole());
-        existingUser.setId(userDTO.getId_user());
-        existingUser.setPassword(userDTO.getPassword());
+        existingUser.setName(userCreateDTO.getName());
+        existingUser.setRole(userCreateDTO.getRole());
+        existingUser.setPassword(userCreateDTO.getPassword());
         userRepository.save(existingUser);
         LOGGER.debug("User with id {} was updated in db", userId);
     }
+
 
     public void delete(Integer userId) {
         if (!userRepository.existsById(userId)) {

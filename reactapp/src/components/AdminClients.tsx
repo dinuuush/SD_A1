@@ -46,22 +46,21 @@ const AdminClients = () => {
   const handleAddClient = () => {
     const userCreateDTO = {
       name: newClient.name,
-      role: newClient.role, 
+      role: newClient.role,
       password: newClient.password,
     };
-  
+
     axios
       .post("http://localhost:8082/admin/user/addUser", userCreateDTO)
       .then(() => {
-        setShowAddClientForm(false); 
-        fetchClients(); 
+        setShowAddClientForm(false);
+        fetchClients();
       })
       .catch((error) => {
         console.error("Error adding client:", error);
         setErrorMessage("Error adding client.");
       });
   };
-  
 
   const handleUpdateClient = (clientId: number) => {
     const clientToUpdate = {
@@ -72,25 +71,25 @@ const AdminClients = () => {
 
     axios
       .put(
-        `http://localhost:8082/admin/user/updateClient/${clientId}`,
+        `http://localhost:8082/admin/user/updateUser/${clientId}`,
         clientToUpdate
       )
       .then(() => {
-        setShowAddClientForm(false); // Hide the form after successful update
-        fetchClients(); // Refresh the client list after the update
+        setShowAddClientForm(false);
+        fetchClients();
       })
       .catch((error) => console.error("Error updating client:", error));
   };
 
   const deleteClient = (id: number) => {
     axios
-      .delete(`http://localhost:8082/admin/user/deleteUser/${id}`)  
+      .delete(`http://localhost:8082/admin/user/deleteUser/${id}`)
       .then(() => {
-        fetchClients(); 
+        fetchClients();
       })
       .catch((error) => {
         console.error("Error deleting client:", error);
-        setErrorMessage("Error deleting client.");  
+        setErrorMessage("Error deleting client.");
       });
   };
 
@@ -137,7 +136,7 @@ const AdminClients = () => {
                       password: client.password,
                       id_user: client.id_user,
                     });
-                    setShowAddClientForm(true); // Show the update form when clicked
+                    setShowAddClientForm(true);
                   }}
                   style={updateButtonStyle}
                 >

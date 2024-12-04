@@ -108,6 +108,19 @@ public class DeviceService {
         LOGGER.debug("Device with id {} was deleted from db", deviceId);
     }
 
+    public boolean unlinkDeviceFromUser(Integer deviceId) {
+        Device device = deviceRepository.findById(deviceId).orElse(null);
+
+        if (device == null || device.getUser() == null) {
+            return false;
+        }
+
+        device.setUser(null);
+        deviceRepository.save(device);
+        return true;
+    }
+
+
     public boolean linkDeviceToUser(Integer deviceId, Integer userId) {
         Device device = deviceRepository.findById(deviceId).orElse(null);
         if (device == null) {
