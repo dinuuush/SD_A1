@@ -117,11 +117,16 @@ const AdminClients = () => {
       <div>
         <h2>Clients</h2>
         <button
-          onClick={() => setShowAddClientForm(true)}
-          style={addButtonStyle}
-        >
-          + Add Client
-        </button>
+  onClick={() => {
+    setUpdatedClient({ name: "", role: "", password: "" }); 
+    setNewClient({ name: "", role: "", password: "" }); 
+    setShowAddClientForm(true); 
+  }}
+  style={addButtonStyle}
+>
+  + Add Client
+</button>
+
         {clients.length > 0 ? (
           <ul style={clientsListStyle}>
             {clients.map((client: any, index: number) => (

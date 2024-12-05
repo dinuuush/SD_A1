@@ -31,7 +31,7 @@ const AdminDevices = () => {
 
   const fetchDevices = () => {
     axios
-      .get(`${HOSTDEVICE}/admin/devices/getDevices`)
+      .get(`${HOSTDEVICE.backend_api}/admin/devices/getDevices`)
       .then((response) => {
         if (Array.isArray(response.data)) {
           setDevices(response.data);
@@ -48,7 +48,7 @@ const AdminDevices = () => {
 
   const fetchUsers = () => {
     axios
-      .get(`${HOSTUSER}/admin/user/getUsers`)
+      .get(`${HOSTUSER.backend_api}/admin/user/getUsers`)
       .then((response) => {
         console.log("Fetched Users:", response.data);
         setUsers(response.data);
@@ -66,7 +66,7 @@ const AdminDevices = () => {
 
   const handleAddDevice = () => {
     axios
-      .post(`${HOSTDEVICE}/admin/devices/insertDevice`, newDevice)
+      .post(`${HOSTDEVICE.backend_api}/admin/devices/insertDevice`, newDevice)
       .then(() => {
         setShowAddDeviceForm(false);
         fetchDevices();
@@ -83,7 +83,7 @@ const AdminDevices = () => {
 
     axios
       .put(
-        `${HOSTDEVICE}/admin/devices/updateDevice/${deviceId}`,
+        `${HOSTDEVICE.backend_api}/admin/devices/updateDevice/${deviceId}`,
         deviceToUpdate
       )
       .then(() => {
@@ -95,7 +95,7 @@ const AdminDevices = () => {
 
   const deleteDevice = (id: number) => {
     axios
-      .delete(`${HOSTDEVICE}/admin/devices/deleteDevice/${id}`)
+      .delete(`${HOSTDEVICE.backend_api}/admin/devices/deleteDevice/${id}`)
       .then(() => {
         fetchDevices();
       })
@@ -107,7 +107,7 @@ const AdminDevices = () => {
     if (selectedDeviceId && selectedUserId) {
       axios
         .put(
-          `${HOSTDEVICE}/admin/devices/linkDeviceToUser/${selectedDeviceId}/${selectedUserId}`
+          `${HOSTDEVICE.backend_api}/admin/devices/linkDeviceToUser/${selectedDeviceId}/${selectedUserId}`
         )
         .then(() => {
           setShowLinkDeviceForm(false);
@@ -119,7 +119,7 @@ const AdminDevices = () => {
 
   const unlinkDevice = (deviceId: number) => {
     axios
-      .put(`${HOSTDEVICE}/admin/devices/unlinkDeviceFromUser/${deviceId}`)
+      .put(`${HOSTDEVICE.backend_api}/admin/devices/unlinkDeviceFromUser/${deviceId}`)
       .then(() => {
         fetchDevices();
       })
